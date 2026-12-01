@@ -168,8 +168,11 @@ $(LOCALBIN):
 ## Tool Versions
 KUSTOMIZE_VERSION ?= v5.6.0
 CONTROLLER_TOOLS_VERSION ?= v0.18.0
-ENVTEST_VERSION := $(shell go list -m -f "{{ .Version }}" sigs.k8s.io/controller-runtime | awk -F'[v.]' '{printf "release-%d.%d", $$2, $$3}')
-ENVTEST_K8S_VERSION := $(shell go list -m -f "{{ .Version }}" k8s.io/api | awk -F'[v.]' '{printf "1.%d", $$3}')
+# gomod-version prints the version of module $(1) required by go.mod. It reads go.mod
+# directly, so it works without the Go toolchain (tools-key runs before Go is set up).
+gomod-version = $(shell awk -v m='$(1)' '$$1 == m {print $$2; exit} $$1 == "require" && $$2 == m {print $$3; exit}' go.mod)
+ENVTEST_VERSION := $(shell echo '$(call gomod-version,sigs.k8s.io/controller-runtime)' | awk -F'[v.]' '{printf "release-%d.%d", $$2, $$3}')
+ENVTEST_K8S_VERSION := $(shell echo '$(call gomod-version,k8s.io/api)' | awk -F'[v.]' '{printf "1.%d", $$3}')
 GOLANGCI_LINT_VERSION ?= v2.15.0
 MOCKERY_VERSION ?= v3.6.1
 HELMDOCS_VERSION ?= v1.14.2
@@ -284,3 +287,13 @@ bundle-push: ## Push the bundle image.
 .PHONY: docker-push
 docker-push: ## Push docker image with the manager.
 	docker push ${IMG}
+
+# Version of each tool target that CI caches. tools-key joins them into the cache key.
+TOOL_VERSION_crdoc = $(CRDOC_VERSION)
+TOOL_VERSION_helmdocs = $(HELMDOCS_VERSION)
+TOOL_VERSION_golangci-lint = $(GOLANGCI_LINT_VERSION)
+TOOL_VERSION_setup-envtest = $(ENVTEST_VERSION)-k8s$(ENVTEST_K8S_VERSION)
+
+.PHONY: tools-key
+tools-key: ## Print <tool>-<version> of each target in TOOLS, joined by '-' (CI cache key).
+	@echo $(foreach tool,$(or $(TOOLS),$(error TOOLS is required)),$(tool)-$(or $(TOOL_VERSION_$(tool)),$(error no version for tool $(tool)))) | tr ' ' '-'
