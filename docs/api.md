@@ -900,6 +900,15 @@ Default quality profile can't be deleted. You need to set another quality profil
         </td>
         <td>false</td>
       </tr><tr>
+        <td><b>parent</b></td>
+        <td>string</td>
+        <td>
+          Parent is a name of the parent quality profile of the same language.
+Rules inherited from the parent are not deactivated by the Rules sync.
+Removing this field doesn't remove the existing parent from the quality profile.<br/>
+        </td>
+        <td>false</td>
+      </tr><tr>
         <td><b><a href="#sonarqualityprofilespecruleskey">rules</a></b></td>
         <td>map[string]object</td>
         <td>

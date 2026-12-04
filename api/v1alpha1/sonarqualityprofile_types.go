@@ -29,6 +29,13 @@ type SonarQualityProfileSpec struct {
 	// +kubebuilder:example="true"
 	Default bool `json:"default"`
 
+	// Parent is a name of the parent quality profile of the same language.
+	// Rules inherited from the parent are not deactivated by the Rules sync.
+	// Removing this field doesn't remove the existing parent from the quality profile.
+	// +optional
+	// +kubebuilder:example="Sonar way"
+	Parent string `json:"parent,omitempty"`
+
 	// Rules is a list of rules for quality profile.
 	// Key is a rule key, value is a rule.
 	// +optional

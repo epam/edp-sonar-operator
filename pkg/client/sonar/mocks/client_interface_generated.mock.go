@@ -18,10 +18,19 @@ func NewMockClientInterface(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockClientInterface {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockClientInterface{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -65,7 +74,7 @@ type MockClientInterface_ActivateQualityProfileRule_Call struct {
 //   - ctx context.Context
 //   - profileKey string
 //   - rule sonar.Rule
-func (_e *MockClientInterface_Expecter) ActivateQualityProfileRule(ctx interface{}, profileKey interface{}, rule interface{}) *MockClientInterface_ActivateQualityProfileRule_Call {
+func (_e *MockClientInterface_Expecter) ActivateQualityProfileRule(ctx any, profileKey any, rule any) *MockClientInterface_ActivateQualityProfileRule_Call {
 	return &MockClientInterface_ActivateQualityProfileRule_Call{Call: _e.mock.On("ActivateQualityProfileRule", ctx, profileKey, rule)}
 }
 
@@ -129,7 +138,7 @@ type MockClientInterface_AddGroupToPermissionTemplate_Call struct {
 //   - templateID string
 //   - groupName string
 //   - permission string
-func (_e *MockClientInterface_Expecter) AddGroupToPermissionTemplate(ctx interface{}, templateID interface{}, groupName interface{}, permission interface{}) *MockClientInterface_AddGroupToPermissionTemplate_Call {
+func (_e *MockClientInterface_Expecter) AddGroupToPermissionTemplate(ctx any, templateID any, groupName any, permission any) *MockClientInterface_AddGroupToPermissionTemplate_Call {
 	return &MockClientInterface_AddGroupToPermissionTemplate_Call{Call: _e.mock.On("AddGroupToPermissionTemplate", ctx, templateID, groupName, permission)}
 }
 
@@ -197,7 +206,7 @@ type MockClientInterface_AddPermissionToGroup_Call struct {
 //   - ctx context.Context
 //   - groupName string
 //   - permission string
-func (_e *MockClientInterface_Expecter) AddPermissionToGroup(ctx interface{}, groupName interface{}, permission interface{}) *MockClientInterface_AddPermissionToGroup_Call {
+func (_e *MockClientInterface_Expecter) AddPermissionToGroup(ctx any, groupName any, permission any) *MockClientInterface_AddPermissionToGroup_Call {
 	return &MockClientInterface_AddPermissionToGroup_Call{Call: _e.mock.On("AddPermissionToGroup", ctx, groupName, permission)}
 }
 
@@ -260,7 +269,7 @@ type MockClientInterface_AddPermissionToUser_Call struct {
 //   - ctx context.Context
 //   - userLogin string
 //   - permission string
-func (_e *MockClientInterface_Expecter) AddPermissionToUser(ctx interface{}, userLogin interface{}, permission interface{}) *MockClientInterface_AddPermissionToUser_Call {
+func (_e *MockClientInterface_Expecter) AddPermissionToUser(ctx any, userLogin any, permission any) *MockClientInterface_AddPermissionToUser_Call {
 	return &MockClientInterface_AddPermissionToUser_Call{Call: _e.mock.On("AddPermissionToUser", ctx, userLogin, permission)}
 }
 
@@ -322,7 +331,7 @@ type MockClientInterface_AddPermissionsToGroup_Call struct {
 // AddPermissionsToGroup is a helper method to define mock.On call
 //   - groupName string
 //   - permissions string
-func (_e *MockClientInterface_Expecter) AddPermissionsToGroup(groupName interface{}, permissions interface{}) *MockClientInterface_AddPermissionsToGroup_Call {
+func (_e *MockClientInterface_Expecter) AddPermissionsToGroup(groupName any, permissions any) *MockClientInterface_AddPermissionsToGroup_Call {
 	return &MockClientInterface_AddPermissionsToGroup_Call{Call: _e.mock.On("AddPermissionsToGroup", groupName, permissions)}
 }
 
@@ -380,7 +389,7 @@ type MockClientInterface_AddUserToGroup_Call struct {
 //   - ctx context.Context
 //   - userLogin string
 //   - groupName string
-func (_e *MockClientInterface_Expecter) AddUserToGroup(ctx interface{}, userLogin interface{}, groupName interface{}) *MockClientInterface_AddUserToGroup_Call {
+func (_e *MockClientInterface_Expecter) AddUserToGroup(ctx any, userLogin any, groupName any) *MockClientInterface_AddUserToGroup_Call {
 	return &MockClientInterface_AddUserToGroup_Call{Call: _e.mock.On("AddUserToGroup", ctx, userLogin, groupName)}
 }
 
@@ -417,14 +426,83 @@ func (_c *MockClientInterface_AddUserToGroup_Call) RunAndReturn(run func(ctx con
 	return _c
 }
 
+// ChangeQualityProfileParent provides a mock function for the type MockClientInterface
+func (_mock *MockClientInterface) ChangeQualityProfileParent(ctx context.Context, name string, language string, parentName string) error {
+	ret := _mock.Called(ctx, name, language, parentName)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ChangeQualityProfileParent")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, string) error); ok {
+		r0 = returnFunc(ctx, name, language, parentName)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockClientInterface_ChangeQualityProfileParent_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ChangeQualityProfileParent'
+type MockClientInterface_ChangeQualityProfileParent_Call struct {
+	*mock.Call
+}
+
+// ChangeQualityProfileParent is a helper method to define mock.On call
+//   - ctx context.Context
+//   - name string
+//   - language string
+//   - parentName string
+func (_e *MockClientInterface_Expecter) ChangeQualityProfileParent(ctx any, name any, language any, parentName any) *MockClientInterface_ChangeQualityProfileParent_Call {
+	return &MockClientInterface_ChangeQualityProfileParent_Call{Call: _e.mock.On("ChangeQualityProfileParent", ctx, name, language, parentName)}
+}
+
+func (_c *MockClientInterface_ChangeQualityProfileParent_Call) Run(run func(ctx context.Context, name string, language string, parentName string)) *MockClientInterface_ChangeQualityProfileParent_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
+		var arg3 string
+		if args[3] != nil {
+			arg3 = args[3].(string)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+			arg3,
+		)
+	})
+	return _c
+}
+
+func (_c *MockClientInterface_ChangeQualityProfileParent_Call) Return(err error) *MockClientInterface_ChangeQualityProfileParent_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockClientInterface_ChangeQualityProfileParent_Call) RunAndReturn(run func(ctx context.Context, name string, language string, parentName string) error) *MockClientInterface_ChangeQualityProfileParent_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // ConfigureGeneralSettings provides a mock function for the type MockClientInterface
 func (_mock *MockClientInterface) ConfigureGeneralSettings(settings ...sonar.SettingRequest) error {
 	// sonar.SettingRequest
-	_va := make([]interface{}, len(settings))
+	_va := make([]any, len(settings))
 	for _i := range settings {
 		_va[_i] = settings[_i]
 	}
-	var _ca []interface{}
+	var _ca []any
 	_ca = append(_ca, _va...)
 	ret := _mock.Called(_ca...)
 
@@ -448,9 +526,9 @@ type MockClientInterface_ConfigureGeneralSettings_Call struct {
 
 // ConfigureGeneralSettings is a helper method to define mock.On call
 //   - settings ...sonar.SettingRequest
-func (_e *MockClientInterface_Expecter) ConfigureGeneralSettings(settings ...interface{}) *MockClientInterface_ConfigureGeneralSettings_Call {
+func (_e *MockClientInterface_Expecter) ConfigureGeneralSettings(settings ...any) *MockClientInterface_ConfigureGeneralSettings_Call {
 	return &MockClientInterface_ConfigureGeneralSettings_Call{Call: _e.mock.On("ConfigureGeneralSettings",
-		append([]interface{}{}, settings...)...)}
+		append([]any{}, settings...)...)}
 }
 
 func (_c *MockClientInterface_ConfigureGeneralSettings_Call) Run(run func(settings ...sonar.SettingRequest)) *MockClientInterface_ConfigureGeneralSettings_Call {
@@ -505,7 +583,7 @@ type MockClientInterface_CreateGroup_Call struct {
 // CreateGroup is a helper method to define mock.On call
 //   - ctx context.Context
 //   - gr *sonar.Group
-func (_e *MockClientInterface_Expecter) CreateGroup(ctx interface{}, gr interface{}) *MockClientInterface_CreateGroup_Call {
+func (_e *MockClientInterface_Expecter) CreateGroup(ctx any, gr any) *MockClientInterface_CreateGroup_Call {
 	return &MockClientInterface_CreateGroup_Call{Call: _e.mock.On("CreateGroup", ctx, gr)}
 }
 
@@ -573,7 +651,7 @@ type MockClientInterface_CreatePermissionTemplate_Call struct {
 // CreatePermissionTemplate is a helper method to define mock.On call
 //   - ctx context.Context
 //   - tpl *sonar.PermissionTemplateData
-func (_e *MockClientInterface_Expecter) CreatePermissionTemplate(ctx interface{}, tpl interface{}) *MockClientInterface_CreatePermissionTemplate_Call {
+func (_e *MockClientInterface_Expecter) CreatePermissionTemplate(ctx any, tpl any) *MockClientInterface_CreatePermissionTemplate_Call {
 	return &MockClientInterface_CreatePermissionTemplate_Call{Call: _e.mock.On("CreatePermissionTemplate", ctx, tpl)}
 }
 
@@ -630,7 +708,7 @@ type MockClientInterface_CreateProject_Call struct {
 // CreateProject is a helper method to define mock.On call
 //   - ctx context.Context
 //   - project *sonar.Project
-func (_e *MockClientInterface_Expecter) CreateProject(ctx interface{}, project interface{}) *MockClientInterface_CreateProject_Call {
+func (_e *MockClientInterface_Expecter) CreateProject(ctx any, project any) *MockClientInterface_CreateProject_Call {
 	return &MockClientInterface_CreateProject_Call{Call: _e.mock.On("CreateProject", ctx, project)}
 }
 
@@ -698,7 +776,7 @@ type MockClientInterface_CreateQualityGate_Call struct {
 // CreateQualityGate is a helper method to define mock.On call
 //   - ctx context.Context
 //   - name string
-func (_e *MockClientInterface_Expecter) CreateQualityGate(ctx interface{}, name interface{}) *MockClientInterface_CreateQualityGate_Call {
+func (_e *MockClientInterface_Expecter) CreateQualityGate(ctx any, name any) *MockClientInterface_CreateQualityGate_Call {
 	return &MockClientInterface_CreateQualityGate_Call{Call: _e.mock.On("CreateQualityGate", ctx, name)}
 }
 
@@ -756,7 +834,7 @@ type MockClientInterface_CreateQualityGateCondition_Call struct {
 //   - ctx context.Context
 //   - gate string
 //   - condition sonar.QualityGateCondition
-func (_e *MockClientInterface_Expecter) CreateQualityGateCondition(ctx interface{}, gate interface{}, condition interface{}) *MockClientInterface_CreateQualityGateCondition_Call {
+func (_e *MockClientInterface_Expecter) CreateQualityGateCondition(ctx any, gate any, condition any) *MockClientInterface_CreateQualityGateCondition_Call {
 	return &MockClientInterface_CreateQualityGateCondition_Call{Call: _e.mock.On("CreateQualityGateCondition", ctx, gate, condition)}
 }
 
@@ -830,7 +908,7 @@ type MockClientInterface_CreateQualityProfile_Call struct {
 //   - ctx context.Context
 //   - name string
 //   - language string
-func (_e *MockClientInterface_Expecter) CreateQualityProfile(ctx interface{}, name interface{}, language interface{}) *MockClientInterface_CreateQualityProfile_Call {
+func (_e *MockClientInterface_Expecter) CreateQualityProfile(ctx any, name any, language any) *MockClientInterface_CreateQualityProfile_Call {
 	return &MockClientInterface_CreateQualityProfile_Call{Call: _e.mock.On("CreateQualityProfile", ctx, name, language)}
 }
 
@@ -892,7 +970,7 @@ type MockClientInterface_CreateUser_Call struct {
 // CreateUser is a helper method to define mock.On call
 //   - ctx context.Context
 //   - u *sonar.User
-func (_e *MockClientInterface_Expecter) CreateUser(ctx interface{}, u interface{}) *MockClientInterface_CreateUser_Call {
+func (_e *MockClientInterface_Expecter) CreateUser(ctx any, u any) *MockClientInterface_CreateUser_Call {
 	return &MockClientInterface_CreateUser_Call{Call: _e.mock.On("CreateUser", ctx, u)}
 }
 
@@ -950,7 +1028,7 @@ type MockClientInterface_DeactivateQualityProfileRule_Call struct {
 //   - ctx context.Context
 //   - profileKey string
 //   - ruleKey string
-func (_e *MockClientInterface_Expecter) DeactivateQualityProfileRule(ctx interface{}, profileKey interface{}, ruleKey interface{}) *MockClientInterface_DeactivateQualityProfileRule_Call {
+func (_e *MockClientInterface_Expecter) DeactivateQualityProfileRule(ctx any, profileKey any, ruleKey any) *MockClientInterface_DeactivateQualityProfileRule_Call {
 	return &MockClientInterface_DeactivateQualityProfileRule_Call{Call: _e.mock.On("DeactivateQualityProfileRule", ctx, profileKey, ruleKey)}
 }
 
@@ -1012,7 +1090,7 @@ type MockClientInterface_DeactivateUser_Call struct {
 // DeactivateUser is a helper method to define mock.On call
 //   - ctx context.Context
 //   - userLogin string
-func (_e *MockClientInterface_Expecter) DeactivateUser(ctx interface{}, userLogin interface{}) *MockClientInterface_DeactivateUser_Call {
+func (_e *MockClientInterface_Expecter) DeactivateUser(ctx any, userLogin any) *MockClientInterface_DeactivateUser_Call {
 	return &MockClientInterface_DeactivateUser_Call{Call: _e.mock.On("DeactivateUser", ctx, userLogin)}
 }
 
@@ -1069,7 +1147,7 @@ type MockClientInterface_DeleteGroup_Call struct {
 // DeleteGroup is a helper method to define mock.On call
 //   - ctx context.Context
 //   - groupName string
-func (_e *MockClientInterface_Expecter) DeleteGroup(ctx interface{}, groupName interface{}) *MockClientInterface_DeleteGroup_Call {
+func (_e *MockClientInterface_Expecter) DeleteGroup(ctx any, groupName any) *MockClientInterface_DeleteGroup_Call {
 	return &MockClientInterface_DeleteGroup_Call{Call: _e.mock.On("DeleteGroup", ctx, groupName)}
 }
 
@@ -1126,7 +1204,7 @@ type MockClientInterface_DeletePermissionTemplate_Call struct {
 // DeletePermissionTemplate is a helper method to define mock.On call
 //   - ctx context.Context
 //   - id string
-func (_e *MockClientInterface_Expecter) DeletePermissionTemplate(ctx interface{}, id interface{}) *MockClientInterface_DeletePermissionTemplate_Call {
+func (_e *MockClientInterface_Expecter) DeletePermissionTemplate(ctx any, id any) *MockClientInterface_DeletePermissionTemplate_Call {
 	return &MockClientInterface_DeletePermissionTemplate_Call{Call: _e.mock.On("DeletePermissionTemplate", ctx, id)}
 }
 
@@ -1183,7 +1261,7 @@ type MockClientInterface_DeleteProject_Call struct {
 // DeleteProject is a helper method to define mock.On call
 //   - ctx context.Context
 //   - projectKey string
-func (_e *MockClientInterface_Expecter) DeleteProject(ctx interface{}, projectKey interface{}) *MockClientInterface_DeleteProject_Call {
+func (_e *MockClientInterface_Expecter) DeleteProject(ctx any, projectKey any) *MockClientInterface_DeleteProject_Call {
 	return &MockClientInterface_DeleteProject_Call{Call: _e.mock.On("DeleteProject", ctx, projectKey)}
 }
 
@@ -1240,7 +1318,7 @@ type MockClientInterface_DeleteQualityGate_Call struct {
 // DeleteQualityGate is a helper method to define mock.On call
 //   - ctx context.Context
 //   - name string
-func (_e *MockClientInterface_Expecter) DeleteQualityGate(ctx interface{}, name interface{}) *MockClientInterface_DeleteQualityGate_Call {
+func (_e *MockClientInterface_Expecter) DeleteQualityGate(ctx any, name any) *MockClientInterface_DeleteQualityGate_Call {
 	return &MockClientInterface_DeleteQualityGate_Call{Call: _e.mock.On("DeleteQualityGate", ctx, name)}
 }
 
@@ -1297,7 +1375,7 @@ type MockClientInterface_DeleteQualityGateCondition_Call struct {
 // DeleteQualityGateCondition is a helper method to define mock.On call
 //   - ctx context.Context
 //   - conditionId string
-func (_e *MockClientInterface_Expecter) DeleteQualityGateCondition(ctx interface{}, conditionId interface{}) *MockClientInterface_DeleteQualityGateCondition_Call {
+func (_e *MockClientInterface_Expecter) DeleteQualityGateCondition(ctx any, conditionId any) *MockClientInterface_DeleteQualityGateCondition_Call {
 	return &MockClientInterface_DeleteQualityGateCondition_Call{Call: _e.mock.On("DeleteQualityGateCondition", ctx, conditionId)}
 }
 
@@ -1355,7 +1433,7 @@ type MockClientInterface_DeleteQualityProfile_Call struct {
 //   - ctx context.Context
 //   - name string
 //   - language string
-func (_e *MockClientInterface_Expecter) DeleteQualityProfile(ctx interface{}, name interface{}, language interface{}) *MockClientInterface_DeleteQualityProfile_Call {
+func (_e *MockClientInterface_Expecter) DeleteQualityProfile(ctx any, name any, language any) *MockClientInterface_DeleteQualityProfile_Call {
 	return &MockClientInterface_DeleteQualityProfile_Call{Call: _e.mock.On("DeleteQualityProfile", ctx, name, language)}
 }
 
@@ -1427,7 +1505,7 @@ type MockClientInterface_GenerateUserToken_Call struct {
 
 // GenerateUserToken is a helper method to define mock.On call
 //   - userName string
-func (_e *MockClientInterface_Expecter) GenerateUserToken(userName interface{}) *MockClientInterface_GenerateUserToken_Call {
+func (_e *MockClientInterface_Expecter) GenerateUserToken(userName any) *MockClientInterface_GenerateUserToken_Call {
 	return &MockClientInterface_GenerateUserToken_Call{Call: _e.mock.On("GenerateUserToken", userName)}
 }
 
@@ -1490,7 +1568,7 @@ type MockClientInterface_GetGroup_Call struct {
 // GetGroup is a helper method to define mock.On call
 //   - ctx context.Context
 //   - groupName string
-func (_e *MockClientInterface_Expecter) GetGroup(ctx interface{}, groupName interface{}) *MockClientInterface_GetGroup_Call {
+func (_e *MockClientInterface_Expecter) GetGroup(ctx any, groupName any) *MockClientInterface_GetGroup_Call {
 	return &MockClientInterface_GetGroup_Call{Call: _e.mock.On("GetGroup", ctx, groupName)}
 }
 
@@ -1558,7 +1636,7 @@ type MockClientInterface_GetGroupPermissions_Call struct {
 // GetGroupPermissions is a helper method to define mock.On call
 //   - ctx context.Context
 //   - groupName string
-func (_e *MockClientInterface_Expecter) GetGroupPermissions(ctx interface{}, groupName interface{}) *MockClientInterface_GetGroupPermissions_Call {
+func (_e *MockClientInterface_Expecter) GetGroupPermissions(ctx any, groupName any) *MockClientInterface_GetGroupPermissions_Call {
 	return &MockClientInterface_GetGroupPermissions_Call{Call: _e.mock.On("GetGroupPermissions", ctx, groupName)}
 }
 
@@ -1626,7 +1704,7 @@ type MockClientInterface_GetPermissionTemplate_Call struct {
 // GetPermissionTemplate is a helper method to define mock.On call
 //   - ctx context.Context
 //   - name string
-func (_e *MockClientInterface_Expecter) GetPermissionTemplate(ctx interface{}, name interface{}) *MockClientInterface_GetPermissionTemplate_Call {
+func (_e *MockClientInterface_Expecter) GetPermissionTemplate(ctx any, name any) *MockClientInterface_GetPermissionTemplate_Call {
 	return &MockClientInterface_GetPermissionTemplate_Call{Call: _e.mock.On("GetPermissionTemplate", ctx, name)}
 }
 
@@ -1694,7 +1772,7 @@ type MockClientInterface_GetPermissionTemplateGroups_Call struct {
 // GetPermissionTemplateGroups is a helper method to define mock.On call
 //   - ctx context.Context
 //   - templateID string
-func (_e *MockClientInterface_Expecter) GetPermissionTemplateGroups(ctx interface{}, templateID interface{}) *MockClientInterface_GetPermissionTemplateGroups_Call {
+func (_e *MockClientInterface_Expecter) GetPermissionTemplateGroups(ctx any, templateID any) *MockClientInterface_GetPermissionTemplateGroups_Call {
 	return &MockClientInterface_GetPermissionTemplateGroups_Call{Call: _e.mock.On("GetPermissionTemplateGroups", ctx, templateID)}
 }
 
@@ -1762,7 +1840,7 @@ type MockClientInterface_GetProject_Call struct {
 // GetProject is a helper method to define mock.On call
 //   - ctx context.Context
 //   - projectKey string
-func (_e *MockClientInterface_Expecter) GetProject(ctx interface{}, projectKey interface{}) *MockClientInterface_GetProject_Call {
+func (_e *MockClientInterface_Expecter) GetProject(ctx any, projectKey any) *MockClientInterface_GetProject_Call {
 	return &MockClientInterface_GetProject_Call{Call: _e.mock.On("GetProject", ctx, projectKey)}
 }
 
@@ -1830,7 +1908,7 @@ type MockClientInterface_GetQualityGate_Call struct {
 // GetQualityGate is a helper method to define mock.On call
 //   - ctx context.Context
 //   - name string
-func (_e *MockClientInterface_Expecter) GetQualityGate(ctx interface{}, name interface{}) *MockClientInterface_GetQualityGate_Call {
+func (_e *MockClientInterface_Expecter) GetQualityGate(ctx any, name any) *MockClientInterface_GetQualityGate_Call {
 	return &MockClientInterface_GetQualityGate_Call{Call: _e.mock.On("GetQualityGate", ctx, name)}
 }
 
@@ -1863,8 +1941,8 @@ func (_c *MockClientInterface_GetQualityGate_Call) RunAndReturn(run func(ctx con
 }
 
 // GetQualityProfile provides a mock function for the type MockClientInterface
-func (_mock *MockClientInterface) GetQualityProfile(ctx context.Context, name string) (*sonar.QualityProfile, error) {
-	ret := _mock.Called(ctx, name)
+func (_mock *MockClientInterface) GetQualityProfile(ctx context.Context, name string, language string) (*sonar.QualityProfile, error) {
+	ret := _mock.Called(ctx, name, language)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetQualityProfile")
@@ -1872,18 +1950,18 @@ func (_mock *MockClientInterface) GetQualityProfile(ctx context.Context, name st
 
 	var r0 *sonar.QualityProfile
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (*sonar.QualityProfile, error)); ok {
-		return returnFunc(ctx, name)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) (*sonar.QualityProfile, error)); ok {
+		return returnFunc(ctx, name, language)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) *sonar.QualityProfile); ok {
-		r0 = returnFunc(ctx, name)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) *sonar.QualityProfile); ok {
+		r0 = returnFunc(ctx, name, language)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*sonar.QualityProfile)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
-		r1 = returnFunc(ctx, name)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string) error); ok {
+		r1 = returnFunc(ctx, name, language)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -1898,11 +1976,12 @@ type MockClientInterface_GetQualityProfile_Call struct {
 // GetQualityProfile is a helper method to define mock.On call
 //   - ctx context.Context
 //   - name string
-func (_e *MockClientInterface_Expecter) GetQualityProfile(ctx interface{}, name interface{}) *MockClientInterface_GetQualityProfile_Call {
-	return &MockClientInterface_GetQualityProfile_Call{Call: _e.mock.On("GetQualityProfile", ctx, name)}
+//   - language string
+func (_e *MockClientInterface_Expecter) GetQualityProfile(ctx any, name any, language any) *MockClientInterface_GetQualityProfile_Call {
+	return &MockClientInterface_GetQualityProfile_Call{Call: _e.mock.On("GetQualityProfile", ctx, name, language)}
 }
 
-func (_c *MockClientInterface_GetQualityProfile_Call) Run(run func(ctx context.Context, name string)) *MockClientInterface_GetQualityProfile_Call {
+func (_c *MockClientInterface_GetQualityProfile_Call) Run(run func(ctx context.Context, name string, language string)) *MockClientInterface_GetQualityProfile_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -1912,9 +1991,14 @@ func (_c *MockClientInterface_GetQualityProfile_Call) Run(run func(ctx context.C
 		if args[1] != nil {
 			arg1 = args[1].(string)
 		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
 		run(
 			arg0,
 			arg1,
+			arg2,
 		)
 	})
 	return _c
@@ -1925,7 +2009,7 @@ func (_c *MockClientInterface_GetQualityProfile_Call) Return(qualityProfile *son
 	return _c
 }
 
-func (_c *MockClientInterface_GetQualityProfile_Call) RunAndReturn(run func(ctx context.Context, name string) (*sonar.QualityProfile, error)) *MockClientInterface_GetQualityProfile_Call {
+func (_c *MockClientInterface_GetQualityProfile_Call) RunAndReturn(run func(ctx context.Context, name string, language string) (*sonar.QualityProfile, error)) *MockClientInterface_GetQualityProfile_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -1966,7 +2050,7 @@ type MockClientInterface_GetQualityProfileActiveRules_Call struct {
 // GetQualityProfileActiveRules is a helper method to define mock.On call
 //   - ctx context.Context
 //   - profileKey string
-func (_e *MockClientInterface_Expecter) GetQualityProfileActiveRules(ctx interface{}, profileKey interface{}) *MockClientInterface_GetQualityProfileActiveRules_Call {
+func (_e *MockClientInterface_Expecter) GetQualityProfileActiveRules(ctx any, profileKey any) *MockClientInterface_GetQualityProfileActiveRules_Call {
 	return &MockClientInterface_GetQualityProfileActiveRules_Call{Call: _e.mock.On("GetQualityProfileActiveRules", ctx, profileKey)}
 }
 
@@ -2034,7 +2118,7 @@ type MockClientInterface_GetUserByLogin_Call struct {
 // GetUserByLogin is a helper method to define mock.On call
 //   - ctx context.Context
 //   - userLogin string
-func (_e *MockClientInterface_Expecter) GetUserByLogin(ctx interface{}, userLogin interface{}) *MockClientInterface_GetUserByLogin_Call {
+func (_e *MockClientInterface_Expecter) GetUserByLogin(ctx any, userLogin any) *MockClientInterface_GetUserByLogin_Call {
 	return &MockClientInterface_GetUserByLogin_Call{Call: _e.mock.On("GetUserByLogin", ctx, userLogin)}
 }
 
@@ -2102,7 +2186,7 @@ type MockClientInterface_GetUserGroups_Call struct {
 // GetUserGroups is a helper method to define mock.On call
 //   - ctx context.Context
 //   - userLogin string
-func (_e *MockClientInterface_Expecter) GetUserGroups(ctx interface{}, userLogin interface{}) *MockClientInterface_GetUserGroups_Call {
+func (_e *MockClientInterface_Expecter) GetUserGroups(ctx any, userLogin any) *MockClientInterface_GetUserGroups_Call {
 	return &MockClientInterface_GetUserGroups_Call{Call: _e.mock.On("GetUserGroups", ctx, userLogin)}
 }
 
@@ -2170,7 +2254,7 @@ type MockClientInterface_GetUserPermissions_Call struct {
 // GetUserPermissions is a helper method to define mock.On call
 //   - ctx context.Context
 //   - userLogin string
-func (_e *MockClientInterface_Expecter) GetUserPermissions(ctx interface{}, userLogin interface{}) *MockClientInterface_GetUserPermissions_Call {
+func (_e *MockClientInterface_Expecter) GetUserPermissions(ctx any, userLogin any) *MockClientInterface_GetUserPermissions_Call {
 	return &MockClientInterface_GetUserPermissions_Call{Call: _e.mock.On("GetUserPermissions", ctx, userLogin)}
 }
 
@@ -2239,7 +2323,7 @@ type MockClientInterface_GetUserToken_Call struct {
 //   - ctx context.Context
 //   - userLogin string
 //   - tokenName string
-func (_e *MockClientInterface_Expecter) GetUserToken(ctx interface{}, userLogin interface{}, tokenName interface{}) *MockClientInterface_GetUserToken_Call {
+func (_e *MockClientInterface_Expecter) GetUserToken(ctx any, userLogin any, tokenName any) *MockClientInterface_GetUserToken_Call {
 	return &MockClientInterface_GetUserToken_Call{Call: _e.mock.On("GetUserToken", ctx, userLogin, tokenName)}
 }
 
@@ -2311,7 +2395,7 @@ type MockClientInterface_Health_Call struct {
 
 // Health is a helper method to define mock.On call
 //   - ctx context.Context
-func (_e *MockClientInterface_Expecter) Health(ctx interface{}) *MockClientInterface_Health_Call {
+func (_e *MockClientInterface_Expecter) Health(ctx any) *MockClientInterface_Health_Call {
 	return &MockClientInterface_Health_Call{Call: _e.mock.On("Health", ctx)}
 }
 
@@ -2362,7 +2446,7 @@ type MockClientInterface_InstallPlugins_Call struct {
 
 // InstallPlugins is a helper method to define mock.On call
 //   - plugins []string
-func (_e *MockClientInterface_Expecter) InstallPlugins(plugins interface{}) *MockClientInterface_InstallPlugins_Call {
+func (_e *MockClientInterface_Expecter) InstallPlugins(plugins any) *MockClientInterface_InstallPlugins_Call {
 	return &MockClientInterface_InstallPlugins_Call{Call: _e.mock.On("InstallPlugins", plugins)}
 }
 
@@ -2416,7 +2500,7 @@ type MockClientInterface_RemoveGroupFromPermissionTemplate_Call struct {
 //   - templateID string
 //   - groupName string
 //   - permission string
-func (_e *MockClientInterface_Expecter) RemoveGroupFromPermissionTemplate(ctx interface{}, templateID interface{}, groupName interface{}, permission interface{}) *MockClientInterface_RemoveGroupFromPermissionTemplate_Call {
+func (_e *MockClientInterface_Expecter) RemoveGroupFromPermissionTemplate(ctx any, templateID any, groupName any, permission any) *MockClientInterface_RemoveGroupFromPermissionTemplate_Call {
 	return &MockClientInterface_RemoveGroupFromPermissionTemplate_Call{Call: _e.mock.On("RemoveGroupFromPermissionTemplate", ctx, templateID, groupName, permission)}
 }
 
@@ -2484,7 +2568,7 @@ type MockClientInterface_RemovePermissionFromGroup_Call struct {
 //   - ctx context.Context
 //   - groupName string
 //   - permission string
-func (_e *MockClientInterface_Expecter) RemovePermissionFromGroup(ctx interface{}, groupName interface{}, permission interface{}) *MockClientInterface_RemovePermissionFromGroup_Call {
+func (_e *MockClientInterface_Expecter) RemovePermissionFromGroup(ctx any, groupName any, permission any) *MockClientInterface_RemovePermissionFromGroup_Call {
 	return &MockClientInterface_RemovePermissionFromGroup_Call{Call: _e.mock.On("RemovePermissionFromGroup", ctx, groupName, permission)}
 }
 
@@ -2547,7 +2631,7 @@ type MockClientInterface_RemovePermissionFromUser_Call struct {
 //   - ctx context.Context
 //   - userLogin string
 //   - permission string
-func (_e *MockClientInterface_Expecter) RemovePermissionFromUser(ctx interface{}, userLogin interface{}, permission interface{}) *MockClientInterface_RemovePermissionFromUser_Call {
+func (_e *MockClientInterface_Expecter) RemovePermissionFromUser(ctx any, userLogin any, permission any) *MockClientInterface_RemovePermissionFromUser_Call {
 	return &MockClientInterface_RemovePermissionFromUser_Call{Call: _e.mock.On("RemovePermissionFromUser", ctx, userLogin, permission)}
 }
 
@@ -2610,7 +2694,7 @@ type MockClientInterface_RemoveUserFromGroup_Call struct {
 //   - ctx context.Context
 //   - userLogin string
 //   - groupName string
-func (_e *MockClientInterface_Expecter) RemoveUserFromGroup(ctx interface{}, userLogin interface{}, groupName interface{}) *MockClientInterface_RemoveUserFromGroup_Call {
+func (_e *MockClientInterface_Expecter) RemoveUserFromGroup(ctx any, userLogin any, groupName any) *MockClientInterface_RemoveUserFromGroup_Call {
 	return &MockClientInterface_RemoveUserFromGroup_Call{Call: _e.mock.On("RemoveUserFromGroup", ctx, userLogin, groupName)}
 }
 
@@ -2672,7 +2756,7 @@ type MockClientInterface_ResetSettings_Call struct {
 // ResetSettings is a helper method to define mock.On call
 //   - ctx context.Context
 //   - settingsKeys []string
-func (_e *MockClientInterface_Expecter) ResetSettings(ctx interface{}, settingsKeys interface{}) *MockClientInterface_ResetSettings_Call {
+func (_e *MockClientInterface_Expecter) ResetSettings(ctx any, settingsKeys any) *MockClientInterface_ResetSettings_Call {
 	return &MockClientInterface_ResetSettings_Call{Call: _e.mock.On("ResetSettings", ctx, settingsKeys)}
 }
 
@@ -2729,7 +2813,7 @@ type MockClientInterface_SetAsDefaultQualityGate_Call struct {
 // SetAsDefaultQualityGate is a helper method to define mock.On call
 //   - ctx context.Context
 //   - name string
-func (_e *MockClientInterface_Expecter) SetAsDefaultQualityGate(ctx interface{}, name interface{}) *MockClientInterface_SetAsDefaultQualityGate_Call {
+func (_e *MockClientInterface_Expecter) SetAsDefaultQualityGate(ctx any, name any) *MockClientInterface_SetAsDefaultQualityGate_Call {
 	return &MockClientInterface_SetAsDefaultQualityGate_Call{Call: _e.mock.On("SetAsDefaultQualityGate", ctx, name)}
 }
 
@@ -2787,7 +2871,7 @@ type MockClientInterface_SetAsDefaultQualityProfile_Call struct {
 //   - ctx context.Context
 //   - name string
 //   - language string
-func (_e *MockClientInterface_Expecter) SetAsDefaultQualityProfile(ctx interface{}, name interface{}, language interface{}) *MockClientInterface_SetAsDefaultQualityProfile_Call {
+func (_e *MockClientInterface_Expecter) SetAsDefaultQualityProfile(ctx any, name any, language any) *MockClientInterface_SetAsDefaultQualityProfile_Call {
 	return &MockClientInterface_SetAsDefaultQualityProfile_Call{Call: _e.mock.On("SetAsDefaultQualityProfile", ctx, name, language)}
 }
 
@@ -2849,7 +2933,7 @@ type MockClientInterface_SetDefaultPermissionTemplate_Call struct {
 // SetDefaultPermissionTemplate is a helper method to define mock.On call
 //   - ctx context.Context
 //   - name string
-func (_e *MockClientInterface_Expecter) SetDefaultPermissionTemplate(ctx interface{}, name interface{}) *MockClientInterface_SetDefaultPermissionTemplate_Call {
+func (_e *MockClientInterface_Expecter) SetDefaultPermissionTemplate(ctx any, name any) *MockClientInterface_SetDefaultPermissionTemplate_Call {
 	return &MockClientInterface_SetDefaultPermissionTemplate_Call{Call: _e.mock.On("SetDefaultPermissionTemplate", ctx, name)}
 }
 
@@ -2905,7 +2989,7 @@ type MockClientInterface_SetProjectsDefaultVisibility_Call struct {
 
 // SetProjectsDefaultVisibility is a helper method to define mock.On call
 //   - visibility string
-func (_e *MockClientInterface_Expecter) SetProjectsDefaultVisibility(visibility interface{}) *MockClientInterface_SetProjectsDefaultVisibility_Call {
+func (_e *MockClientInterface_Expecter) SetProjectsDefaultVisibility(visibility any) *MockClientInterface_SetProjectsDefaultVisibility_Call {
 	return &MockClientInterface_SetProjectsDefaultVisibility_Call{Call: _e.mock.On("SetProjectsDefaultVisibility", visibility)}
 }
 
@@ -2957,7 +3041,7 @@ type MockClientInterface_SetSetting_Call struct {
 // SetSetting is a helper method to define mock.On call
 //   - ctx context.Context
 //   - setting url.Values
-func (_e *MockClientInterface_Expecter) SetSetting(ctx interface{}, setting interface{}) *MockClientInterface_SetSetting_Call {
+func (_e *MockClientInterface_Expecter) SetSetting(ctx any, setting any) *MockClientInterface_SetSetting_Call {
 	return &MockClientInterface_SetSetting_Call{Call: _e.mock.On("SetSetting", ctx, setting)}
 }
 
@@ -3015,7 +3099,7 @@ type MockClientInterface_UpdateGroup_Call struct {
 //   - ctx context.Context
 //   - currentName string
 //   - group *sonar.Group
-func (_e *MockClientInterface_Expecter) UpdateGroup(ctx interface{}, currentName interface{}, group interface{}) *MockClientInterface_UpdateGroup_Call {
+func (_e *MockClientInterface_Expecter) UpdateGroup(ctx any, currentName any, group any) *MockClientInterface_UpdateGroup_Call {
 	return &MockClientInterface_UpdateGroup_Call{Call: _e.mock.On("UpdateGroup", ctx, currentName, group)}
 }
 
@@ -3077,7 +3161,7 @@ type MockClientInterface_UpdatePermissionTemplate_Call struct {
 // UpdatePermissionTemplate is a helper method to define mock.On call
 //   - ctx context.Context
 //   - tpl *sonar.PermissionTemplate
-func (_e *MockClientInterface_Expecter) UpdatePermissionTemplate(ctx interface{}, tpl interface{}) *MockClientInterface_UpdatePermissionTemplate_Call {
+func (_e *MockClientInterface_Expecter) UpdatePermissionTemplate(ctx any, tpl any) *MockClientInterface_UpdatePermissionTemplate_Call {
 	return &MockClientInterface_UpdatePermissionTemplate_Call{Call: _e.mock.On("UpdatePermissionTemplate", ctx, tpl)}
 }
 
@@ -3134,7 +3218,7 @@ type MockClientInterface_UpdateProject_Call struct {
 // UpdateProject is a helper method to define mock.On call
 //   - ctx context.Context
 //   - project *sonar.Project
-func (_e *MockClientInterface_Expecter) UpdateProject(ctx interface{}, project interface{}) *MockClientInterface_UpdateProject_Call {
+func (_e *MockClientInterface_Expecter) UpdateProject(ctx any, project any) *MockClientInterface_UpdateProject_Call {
 	return &MockClientInterface_UpdateProject_Call{Call: _e.mock.On("UpdateProject", ctx, project)}
 }
 
@@ -3191,7 +3275,7 @@ type MockClientInterface_UpdateQualityGateCondition_Call struct {
 // UpdateQualityGateCondition is a helper method to define mock.On call
 //   - ctx context.Context
 //   - condition sonar.QualityGateCondition
-func (_e *MockClientInterface_Expecter) UpdateQualityGateCondition(ctx interface{}, condition interface{}) *MockClientInterface_UpdateQualityGateCondition_Call {
+func (_e *MockClientInterface_Expecter) UpdateQualityGateCondition(ctx any, condition any) *MockClientInterface_UpdateQualityGateCondition_Call {
 	return &MockClientInterface_UpdateQualityGateCondition_Call{Call: _e.mock.On("UpdateQualityGateCondition", ctx, condition)}
 }
 
@@ -3248,7 +3332,7 @@ type MockClientInterface_UpdateUser_Call struct {
 // UpdateUser is a helper method to define mock.On call
 //   - ctx context.Context
 //   - u *sonar.User
-func (_e *MockClientInterface_Expecter) UpdateUser(ctx interface{}, u interface{}) *MockClientInterface_UpdateUser_Call {
+func (_e *MockClientInterface_Expecter) UpdateUser(ctx any, u any) *MockClientInterface_UpdateUser_Call {
 	return &MockClientInterface_UpdateUser_Call{Call: _e.mock.On("UpdateUser", ctx, u)}
 }
 

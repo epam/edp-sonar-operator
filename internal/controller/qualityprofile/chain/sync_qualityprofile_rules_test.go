@@ -44,7 +44,7 @@ func TestSyncQualityProfileRules_ServeRequest(t *testing.T) {
 			sonarApiClient: func(t *testing.T) sonarApiClient {
 				m := mocks.NewMockClientInterface(t)
 
-				m.On("GetQualityProfile", mock.Anything, "test-profile").
+				m.On("GetQualityProfile", mock.Anything, "test-profile", mock.Anything).
 					Return(&sonar.QualityProfile{
 						Key: "test-profile-key",
 					}, nil)
@@ -85,7 +85,7 @@ func TestSyncQualityProfileRules_ServeRequest(t *testing.T) {
 			sonarApiClient: func(t *testing.T) sonarApiClient {
 				m := mocks.NewMockClientInterface(t)
 
-				m.On("GetQualityProfile", mock.Anything, "test-profile").
+				m.On("GetQualityProfile", mock.Anything, "test-profile", mock.Anything).
 					Return(&sonar.QualityProfile{
 						Key: "test-profile-key",
 					}, nil)
@@ -123,7 +123,7 @@ func TestSyncQualityProfileRules_ServeRequest(t *testing.T) {
 			sonarApiClient: func(t *testing.T) sonarApiClient {
 				m := mocks.NewMockClientInterface(t)
 
-				m.On("GetQualityProfile", mock.Anything, "test-profile").
+				m.On("GetQualityProfile", mock.Anything, "test-profile", mock.Anything).
 					Return(&sonar.QualityProfile{
 						Key: "test-profile-key",
 					}, nil)
@@ -153,7 +153,7 @@ func TestSyncQualityProfileRules_ServeRequest(t *testing.T) {
 			sonarApiClient: func(t *testing.T) sonarApiClient {
 				m := mocks.NewMockClientInterface(t)
 
-				m.On("GetQualityProfile", mock.Anything, "test-profile").
+				m.On("GetQualityProfile", mock.Anything, "test-profile", mock.Anything).
 					Return(&sonar.QualityProfile{
 						Key: "test-profile-key",
 					}, nil)
@@ -177,7 +177,7 @@ func TestSyncQualityProfileRules_ServeRequest(t *testing.T) {
 			sonarApiClient: func(t *testing.T) sonarApiClient {
 				m := mocks.NewMockClientInterface(t)
 
-				m.On("GetQualityProfile", mock.Anything, "test-profile").
+				m.On("GetQualityProfile", mock.Anything, "test-profile", mock.Anything).
 					Return(nil, errors.New("get quality profile error"))
 
 				return m
@@ -196,6 +196,155 @@ func TestSyncQualityProfileRules_ServeRequest(t *testing.T) {
 			h := NewSyncQualityProfileRules(tt.sonarApiClient(t))
 			err := h.ServeRequest(ctrl.LoggerInto(context.Background(), logr.Discard()), tt.profile)
 			tt.wantErr(t, err)
+		})
+	}
+}
+
+func TestSyncQualityProfileRules_ServeRequest_InheritanceAndDrift(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name   string
+		rules  map[string]sonarApi.Rule
+		active []sonar.Rule
+		setup  func(m *mocks.MockClientInterface)
+	}{
+		{
+			name:  "inherited and overridden rules absent from spec are not deactivated",
+			rules: map[string]sonarApi.Rule{},
+			active: []sonar.Rule{
+				{Key: "inherited", Severity: "MAJOR", Inherit: sonar.InheritInherited},
+				{Key: "overridden", Severity: "MINOR", Inherit: sonar.InheritOverrides},
+				{Key: "own", Severity: "MAJOR", Inherit: sonar.InheritNone},
+				{Key: "legacy", Severity: "MAJOR"},
+			},
+			setup: func(m *mocks.MockClientInterface) {
+				m.On("DeactivateQualityProfileRule", mock.Anything, "key", "own").Return(nil).Once()
+				m.On("DeactivateQualityProfileRule", mock.Anything, "key", "legacy").Return(nil).Once()
+			},
+		},
+		{
+			name:  "severity drift re-activates the rule, case-insensitive match does not",
+			rules: map[string]sonarApi.Rule{"drift": {Severity: "CRITICAL"}, "same": {Severity: "major"}},
+			active: []sonar.Rule{
+				{Key: "drift", Severity: "MAJOR", Inherit: sonar.InheritNone},
+				{Key: "same", Severity: "MAJOR", Inherit: sonar.InheritNone},
+			},
+			setup: func(m *mocks.MockClientInterface) {
+				m.On("ActivateQualityProfileRule", mock.Anything, "key",
+					sonar.Rule{Rule: "drift", Severity: "CRITICAL"}).Return(nil).Once()
+			},
+		},
+		{
+			name:  "inherited rule with different severity is overridden",
+			rules: map[string]sonarApi.Rule{"inh": {Severity: "MINOR"}},
+			active: []sonar.Rule{
+				{Key: "inh", Severity: "MAJOR", Inherit: sonar.InheritInherited},
+			},
+			setup: func(m *mocks.MockClientInterface) {
+				m.On("ActivateQualityProfileRule", mock.Anything, "key",
+					sonar.Rule{Rule: "inh", Severity: "MINOR"}).Return(nil).Once()
+			},
+		},
+		{
+			name:  "inherited rule with same severity needs no call",
+			rules: map[string]sonarApi.Rule{"inh": {Severity: "MAJOR"}},
+			active: []sonar.Rule{
+				{Key: "inh", Severity: "MAJOR", Inherit: sonar.InheritInherited},
+			},
+			setup: func(*mocks.MockClientInterface) {},
+		},
+		{
+			name:  "empty spec severity is not drift",
+			rules: map[string]sonarApi.Rule{"r": {}},
+			active: []sonar.Rule{
+				{Key: "r", Severity: "BLOCKER", Inherit: sonar.InheritNone},
+			},
+			setup: func(*mocks.MockClientInterface) {},
+		},
+		{
+			name:  "params drift re-activates the rule",
+			rules: map[string]sonarApi.Rule{"r": {Severity: "MAJOR", Params: "a=2"}},
+			active: []sonar.Rule{
+				{Key: "r", Severity: "MAJOR", Params: "a=1", Inherit: sonar.InheritNone},
+			},
+			setup: func(m *mocks.MockClientInterface) {
+				m.On("ActivateQualityProfileRule", mock.Anything, "key",
+					sonar.Rule{Rule: "r", Severity: "MAJOR", Params: "a=2"}).Return(nil).Once()
+			},
+		},
+		{
+			name:  "quoted spec param equal to unquoted active param needs no call",
+			rules: map[string]sonarApi.Rule{"r": {Severity: "MAJOR", Params: `max="3";format="^[A-Z]+$"`}},
+			active: []sonar.Rule{
+				{Key: "r", Severity: "MAJOR", Params: "max=3;format=^[A-Z]+$", Inherit: sonar.InheritNone},
+			},
+			setup: func(*mocks.MockClientInterface) {},
+		},
+		{
+			name:  "quoted spec param different from active param re-activates the rule",
+			rules: map[string]sonarApi.Rule{"r": {Severity: "MAJOR", Params: `max="4"`}},
+			active: []sonar.Rule{
+				{Key: "r", Severity: "MAJOR", Params: "max=3", Inherit: sonar.InheritNone},
+			},
+			setup: func(m *mocks.MockClientInterface) {
+				m.On("ActivateQualityProfileRule", mock.Anything, "key",
+					sonar.Rule{Rule: "r", Severity: "MAJOR", Params: `max="4"`}).Return(nil).Once()
+			},
+		},
+		{
+			name:  "value containing '=' compares correctly",
+			rules: map[string]sonarApi.Rule{"r": {Severity: "MAJOR", Params: `expr="a=b";max=3`}},
+			active: []sonar.Rule{
+				{Key: "r", Severity: "MAJOR", Params: "expr=a=b;max=3", Inherit: sonar.InheritNone},
+			},
+			setup: func(*mocks.MockClientInterface) {},
+		},
+		{
+			name:  "value containing '=' that differs re-activates the rule",
+			rules: map[string]sonarApi.Rule{"r": {Severity: "MAJOR", Params: "expr=a=c"}},
+			active: []sonar.Rule{
+				{Key: "r", Severity: "MAJOR", Params: "expr=a=b", Inherit: sonar.InheritNone},
+			},
+			setup: func(m *mocks.MockClientInterface) {
+				m.On("ActivateQualityProfileRule", mock.Anything, "key",
+					sonar.Rule{Rule: "r", Severity: "MAJOR", Params: "expr=a=c"}).Return(nil).Once()
+			},
+		},
+		{
+			name:  "quoted ';' in a value does not split the param",
+			rules: map[string]sonarApi.Rule{"r": {Severity: "MAJOR", Params: `sep=";";max="3"`}},
+			active: []sonar.Rule{
+				{Key: "r", Severity: "MAJOR", Params: `sep=";";max=3`, Inherit: sonar.InheritNone},
+			},
+			setup: func(*mocks.MockClientInterface) {},
+		},
+		{
+			name:  "matching params need no call",
+			rules: map[string]sonarApi.Rule{"r": {Severity: "MAJOR", Params: "b=2;a=1"}},
+			active: []sonar.Rule{
+				{Key: "r", Severity: "MAJOR", Params: "a=1;b=2", Inherit: sonar.InheritNone},
+			},
+			setup: func(*mocks.MockClientInterface) {},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			m := mocks.NewMockClientInterface(t)
+			m.On("GetQualityProfile", mock.Anything, "p", "java").Return(&sonar.QualityProfile{Key: "key"}, nil)
+			m.On("GetQualityProfileActiveRules", mock.Anything, "key").Return(tt.active, nil)
+			tt.setup(m)
+
+			profile := &sonarApi.SonarQualityProfile{
+				Spec: sonarApi.SonarQualityProfileSpec{Name: "p", Language: "java", Rules: tt.rules},
+			}
+
+			err := NewSyncQualityProfileRules(m).
+				ServeRequest(ctrl.LoggerInto(context.Background(), logr.Discard()), profile)
+			require.NoError(t, err)
 		})
 	}
 }

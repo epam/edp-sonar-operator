@@ -19,21 +19,22 @@ import (
 )
 
 const (
-	cantUnmarshalMsg = "failed to unmarshal %s: %w"
-	nameField        = "name"
-	loginField       = "login"
-	descriptionField = "description"
-	groupNameField   = "groupName"
-	permissionField  = "permission"
-	projectField     = "project"
-	errorField       = "error"
-	metricField      = "metric"
-	languageField    = "language"
-	keyField         = "key"
-	jsonContentType  = "application/json"
-	contentTypeField = "Content-Type"
-	retryCount       = 60
-	timeOut          = 10
+	cantUnmarshalMsg    = "failed to unmarshal %s: %w"
+	nameField           = "name"
+	loginField          = "login"
+	descriptionField    = "description"
+	groupNameField      = "groupName"
+	permissionField     = "permission"
+	projectField        = "project"
+	errorField          = "error"
+	metricField         = "metric"
+	languageField       = "language"
+	qualityProfileField = "qualityProfile"
+	keyField            = "key"
+	jsonContentType     = "application/json"
+	contentTypeField    = "Content-Type"
+	retryCount          = 60
+	timeOut             = 10
 )
 
 // SystemHealthResponse provides status of SonarQube.
@@ -425,8 +426,8 @@ func (sc Client) checkProfileExist(
 func (sc Client) setDefaultProfile(lang string, profileName string) error {
 	resp, err := sc.jsonTypeRequest().
 		SetQueryParams(map[string]string{
-			"qualityProfile": profileName,
-			languageField:    lang,
+			qualityProfileField: profileName,
+			languageField:       lang,
 		}).
 		Post("/qualityprofiles/set_default")
 	if err != nil {

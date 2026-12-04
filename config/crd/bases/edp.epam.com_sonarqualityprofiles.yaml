@@ -3,7 +3,7 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.16.5
+    controller-gen.kubebuilder.io/version: v0.18.0
   name: sonarqualityprofiles.edp.epam.com
 spec:
   group: edp.epam.com
@@ -59,6 +59,13 @@ spec:
                   Don't change this field after creation otherwise quality profile will be recreated.
                 example: My Quality Profile
                 maxLength: 100
+                type: string
+              parent:
+                description: |-
+                  Parent is a name of the parent quality profile of the same language.
+                  Rules inherited from the parent are not deactivated by the Rules sync.
+                  Removing this field doesn't remove the existing parent from the quality profile.
+                example: Sonar way
                 type: string
               rules:
                 additionalProperties:
