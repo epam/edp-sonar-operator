@@ -37,7 +37,7 @@ func TestCreateQualityProfile_ServeRequest(t *testing.T) {
 			sonarApiClient: func(t *testing.T) sonar.QualityProfileClient {
 				m := mocks.NewMockClientInterface(t)
 
-				m.On("GetQualityProfile", mock.Anything, "test-profile").
+				m.On("GetQualityProfile", mock.Anything, "test-profile", mock.Anything).
 					Return(nil, sonar.NewHTTPError(http.StatusNotFound, "profile doesn't exist"))
 				m.On("CreateQualityProfile", mock.Anything, "test-profile", "go").
 					Return(&sonar.QualityProfile{
@@ -65,7 +65,7 @@ func TestCreateQualityProfile_ServeRequest(t *testing.T) {
 			sonarApiClient: func(t *testing.T) sonar.QualityProfileClient {
 				m := mocks.NewMockClientInterface(t)
 
-				m.On("GetQualityProfile", mock.Anything, "test-profile").
+				m.On("GetQualityProfile", mock.Anything, "test-profile", mock.Anything).
 					Return(&sonar.QualityProfile{
 						Name:      "test-profile",
 						Language:  "go",
@@ -91,7 +91,7 @@ func TestCreateQualityProfile_ServeRequest(t *testing.T) {
 			sonarApiClient: func(t *testing.T) sonar.QualityProfileClient {
 				m := mocks.NewMockClientInterface(t)
 
-				m.On("GetQualityProfile", mock.Anything, "test-profile").
+				m.On("GetQualityProfile", mock.Anything, "test-profile", mock.Anything).
 					Return(&sonar.QualityProfile{
 						Name:      "test-profile",
 						Language:  "go",
@@ -120,7 +120,7 @@ func TestCreateQualityProfile_ServeRequest(t *testing.T) {
 			sonarApiClient: func(t *testing.T) sonar.QualityProfileClient {
 				m := mocks.NewMockClientInterface(t)
 
-				m.On("GetQualityProfile", mock.Anything, "test-profile").
+				m.On("GetQualityProfile", mock.Anything, "test-profile", mock.Anything).
 					Return(nil, sonar.NewHTTPError(http.StatusNotFound, "profile doesn't exist"))
 				m.On("CreateQualityProfile", mock.Anything, "test-profile", "go").
 					Return(nil, errors.New("failed to create quality profile"))
@@ -144,7 +144,7 @@ func TestCreateQualityProfile_ServeRequest(t *testing.T) {
 			sonarApiClient: func(t *testing.T) sonar.QualityProfileClient {
 				m := mocks.NewMockClientInterface(t)
 
-				m.On("GetQualityProfile", mock.Anything, "test-profile").
+				m.On("GetQualityProfile", mock.Anything, "test-profile", mock.Anything).
 					Return(nil, sonar.NewHTTPError(http.StatusBadRequest, "failed to get quality profile"))
 
 				return m

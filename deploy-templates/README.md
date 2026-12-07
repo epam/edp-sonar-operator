@@ -107,6 +107,7 @@ In order to install the KubeRocketCI Sonar Operator, follow the steps below:
       name: qualityProfile-sample
       language: java
       default: true
+      parent: Sonar way # optional, the profile inherits the rules of the parent profile
       rules:
         checkstyle:com.puppycrawl.tools.checkstyle.checks.OuterTypeFilenameCheck:
         severity: 'MAJOR'

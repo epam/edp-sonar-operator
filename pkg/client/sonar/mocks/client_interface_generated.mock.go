@@ -417,6 +417,75 @@ func (_c *MockClientInterface_AddUserToGroup_Call) RunAndReturn(run func(ctx con
 	return _c
 }
 
+// ChangeQualityProfileParent provides a mock function for the type MockClientInterface
+func (_mock *MockClientInterface) ChangeQualityProfileParent(ctx context.Context, name string, language string, parentName string) error {
+	ret := _mock.Called(ctx, name, language, parentName)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ChangeQualityProfileParent")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, string) error); ok {
+		r0 = returnFunc(ctx, name, language, parentName)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockClientInterface_ChangeQualityProfileParent_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ChangeQualityProfileParent'
+type MockClientInterface_ChangeQualityProfileParent_Call struct {
+	*mock.Call
+}
+
+// ChangeQualityProfileParent is a helper method to define mock.On call
+//   - ctx context.Context
+//   - name string
+//   - language string
+//   - parentName string
+func (_e *MockClientInterface_Expecter) ChangeQualityProfileParent(ctx interface{}, name interface{}, language interface{}, parentName interface{}) *MockClientInterface_ChangeQualityProfileParent_Call {
+	return &MockClientInterface_ChangeQualityProfileParent_Call{Call: _e.mock.On("ChangeQualityProfileParent", ctx, name, language, parentName)}
+}
+
+func (_c *MockClientInterface_ChangeQualityProfileParent_Call) Run(run func(ctx context.Context, name string, language string, parentName string)) *MockClientInterface_ChangeQualityProfileParent_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
+		var arg3 string
+		if args[3] != nil {
+			arg3 = args[3].(string)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+			arg3,
+		)
+	})
+	return _c
+}
+
+func (_c *MockClientInterface_ChangeQualityProfileParent_Call) Return(err error) *MockClientInterface_ChangeQualityProfileParent_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockClientInterface_ChangeQualityProfileParent_Call) RunAndReturn(run func(ctx context.Context, name string, language string, parentName string) error) *MockClientInterface_ChangeQualityProfileParent_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // ConfigureGeneralSettings provides a mock function for the type MockClientInterface
 func (_mock *MockClientInterface) ConfigureGeneralSettings(settings ...sonar.SettingRequest) error {
 	// sonar.SettingRequest
@@ -1863,8 +1932,8 @@ func (_c *MockClientInterface_GetQualityGate_Call) RunAndReturn(run func(ctx con
 }
 
 // GetQualityProfile provides a mock function for the type MockClientInterface
-func (_mock *MockClientInterface) GetQualityProfile(ctx context.Context, name string) (*sonar.QualityProfile, error) {
-	ret := _mock.Called(ctx, name)
+func (_mock *MockClientInterface) GetQualityProfile(ctx context.Context, name string, language string) (*sonar.QualityProfile, error) {
+	ret := _mock.Called(ctx, name, language)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetQualityProfile")
@@ -1872,18 +1941,18 @@ func (_mock *MockClientInterface) GetQualityProfile(ctx context.Context, name st
 
 	var r0 *sonar.QualityProfile
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (*sonar.QualityProfile, error)); ok {
-		return returnFunc(ctx, name)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) (*sonar.QualityProfile, error)); ok {
+		return returnFunc(ctx, name, language)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) *sonar.QualityProfile); ok {
-		r0 = returnFunc(ctx, name)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) *sonar.QualityProfile); ok {
+		r0 = returnFunc(ctx, name, language)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).(*sonar.QualityProfile)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
-		r1 = returnFunc(ctx, name)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string) error); ok {
+		r1 = returnFunc(ctx, name, language)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -1898,11 +1967,12 @@ type MockClientInterface_GetQualityProfile_Call struct {
 // GetQualityProfile is a helper method to define mock.On call
 //   - ctx context.Context
 //   - name string
-func (_e *MockClientInterface_Expecter) GetQualityProfile(ctx interface{}, name interface{}) *MockClientInterface_GetQualityProfile_Call {
-	return &MockClientInterface_GetQualityProfile_Call{Call: _e.mock.On("GetQualityProfile", ctx, name)}
+//   - language string
+func (_e *MockClientInterface_Expecter) GetQualityProfile(ctx interface{}, name interface{}, language interface{}) *MockClientInterface_GetQualityProfile_Call {
+	return &MockClientInterface_GetQualityProfile_Call{Call: _e.mock.On("GetQualityProfile", ctx, name, language)}
 }
 
-func (_c *MockClientInterface_GetQualityProfile_Call) Run(run func(ctx context.Context, name string)) *MockClientInterface_GetQualityProfile_Call {
+func (_c *MockClientInterface_GetQualityProfile_Call) Run(run func(ctx context.Context, name string, language string)) *MockClientInterface_GetQualityProfile_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -1912,9 +1982,14 @@ func (_c *MockClientInterface_GetQualityProfile_Call) Run(run func(ctx context.C
 		if args[1] != nil {
 			arg1 = args[1].(string)
 		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
 		run(
 			arg0,
 			arg1,
+			arg2,
 		)
 	})
 	return _c
@@ -1925,29 +2000,29 @@ func (_c *MockClientInterface_GetQualityProfile_Call) Return(qualityProfile *son
 	return _c
 }
 
-func (_c *MockClientInterface_GetQualityProfile_Call) RunAndReturn(run func(ctx context.Context, name string) (*sonar.QualityProfile, error)) *MockClientInterface_GetQualityProfile_Call {
+func (_c *MockClientInterface_GetQualityProfile_Call) RunAndReturn(run func(ctx context.Context, name string, language string) (*sonar.QualityProfile, error)) *MockClientInterface_GetQualityProfile_Call {
 	_c.Call.Return(run)
 	return _c
 }
 
 // GetQualityProfileActiveRules provides a mock function for the type MockClientInterface
-func (_mock *MockClientInterface) GetQualityProfileActiveRules(ctx context.Context, profileKey string) ([]sonar.Rule, error) {
+func (_mock *MockClientInterface) GetQualityProfileActiveRules(ctx context.Context, profileKey string) ([]sonar.ActiveRule, error) {
 	ret := _mock.Called(ctx, profileKey)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetQualityProfileActiveRules")
 	}
 
-	var r0 []sonar.Rule
+	var r0 []sonar.ActiveRule
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) ([]sonar.Rule, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) ([]sonar.ActiveRule, error)); ok {
 		return returnFunc(ctx, profileKey)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) []sonar.Rule); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) []sonar.ActiveRule); ok {
 		r0 = returnFunc(ctx, profileKey)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]sonar.Rule)
+			r0 = ret.Get(0).([]sonar.ActiveRule)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
@@ -1988,12 +2063,12 @@ func (_c *MockClientInterface_GetQualityProfileActiveRules_Call) Run(run func(ct
 	return _c
 }
 
-func (_c *MockClientInterface_GetQualityProfileActiveRules_Call) Return(rules []sonar.Rule, err error) *MockClientInterface_GetQualityProfileActiveRules_Call {
-	_c.Call.Return(rules, err)
+func (_c *MockClientInterface_GetQualityProfileActiveRules_Call) Return(activeRules []sonar.ActiveRule, err error) *MockClientInterface_GetQualityProfileActiveRules_Call {
+	_c.Call.Return(activeRules, err)
 	return _c
 }
 
-func (_c *MockClientInterface_GetQualityProfileActiveRules_Call) RunAndReturn(run func(ctx context.Context, profileKey string) ([]sonar.Rule, error)) *MockClientInterface_GetQualityProfileActiveRules_Call {
+func (_c *MockClientInterface_GetQualityProfileActiveRules_Call) RunAndReturn(run func(ctx context.Context, profileKey string) ([]sonar.ActiveRule, error)) *MockClientInterface_GetQualityProfileActiveRules_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -2643,6 +2718,69 @@ func (_c *MockClientInterface_RemoveUserFromGroup_Call) Return(err error) *MockC
 }
 
 func (_c *MockClientInterface_RemoveUserFromGroup_Call) RunAndReturn(run func(ctx context.Context, userLogin string, groupName string) error) *MockClientInterface_RemoveUserFromGroup_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// ResetQualityProfileRule provides a mock function for the type MockClientInterface
+func (_mock *MockClientInterface) ResetQualityProfileRule(ctx context.Context, profileKey string, ruleKey string) error {
+	ret := _mock.Called(ctx, profileKey, ruleKey)
+
+	if len(ret) == 0 {
+		panic("no return value specified for ResetQualityProfileRule")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) error); ok {
+		r0 = returnFunc(ctx, profileKey, ruleKey)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockClientInterface_ResetQualityProfileRule_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'ResetQualityProfileRule'
+type MockClientInterface_ResetQualityProfileRule_Call struct {
+	*mock.Call
+}
+
+// ResetQualityProfileRule is a helper method to define mock.On call
+//   - ctx context.Context
+//   - profileKey string
+//   - ruleKey string
+func (_e *MockClientInterface_Expecter) ResetQualityProfileRule(ctx interface{}, profileKey interface{}, ruleKey interface{}) *MockClientInterface_ResetQualityProfileRule_Call {
+	return &MockClientInterface_ResetQualityProfileRule_Call{Call: _e.mock.On("ResetQualityProfileRule", ctx, profileKey, ruleKey)}
+}
+
+func (_c *MockClientInterface_ResetQualityProfileRule_Call) Run(run func(ctx context.Context, profileKey string, ruleKey string)) *MockClientInterface_ResetQualityProfileRule_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockClientInterface_ResetQualityProfileRule_Call) Return(err error) *MockClientInterface_ResetQualityProfileRule_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockClientInterface_ResetQualityProfileRule_Call) RunAndReturn(run func(ctx context.Context, profileKey string, ruleKey string) error) *MockClientInterface_ResetQualityProfileRule_Call {
 	_c.Call.Return(run)
 	return _c
 }

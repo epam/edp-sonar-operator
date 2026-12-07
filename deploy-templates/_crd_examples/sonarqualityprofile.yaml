@@ -6,9 +6,19 @@ spec:
   sonarRef:
     name: sonar
   name: sonarqualityprofile-sample
-  language: go
+  language: java
   default: true
+  # The profile inherits all rules of the parent profile of the same language.
+  # Rules inherited from the parent are not deactivated by the rules sync.
+  # Removing this field keeps the current parent of the quality profile.
+  parent: Sonar way
   rules:
-    go:S1151:
+    # A rule that is not active in the parent is activated in this profile.
+    # It is deactivated when it is removed from this list.
+    java:S104:
       severity: 'MAJOR'
-      params: 'max="6"'
+      params: 'maximumLinesAllowed="1000"'
+    # A rule that is active in the parent is overridden with the severity and params below.
+    # When it is removed from this list, it is reset to the severity and params of the parent.
+    java:S1452:
+      severity: 'MAJOR'

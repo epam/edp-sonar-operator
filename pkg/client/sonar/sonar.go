@@ -29,8 +29,9 @@ const (
 	errorField          = "error"
 	metricField         = "metric"
 	languageField       = "language"
-	keyField            = "key"
 	qualityProfileField = "qualityProfile"
+	keyField            = "key"
+	ruleField           = "rule"
 	jsonContentType     = "application/json"
 	contentTypeField    = "Content-Type"
 	retryCount          = 60
@@ -426,8 +427,8 @@ func (sc Client) checkProfileExist(
 func (sc Client) setDefaultProfile(lang string, profileName string) error {
 	resp, err := sc.jsonTypeRequest().
 		SetQueryParams(map[string]string{
-			"qualityProfile": profileName,
-			languageField:    lang,
+			qualityProfileField: profileName,
+			languageField:       lang,
 		}).
 		Post("/qualityprofiles/set_default")
 	if err != nil {

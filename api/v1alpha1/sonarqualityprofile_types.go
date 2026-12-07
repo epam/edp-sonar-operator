@@ -29,8 +29,18 @@ type SonarQualityProfileSpec struct {
 	// +kubebuilder:example="true"
 	Default bool `json:"default"`
 
+	// Parent is a name of the parent quality profile of the same language.
+	// Rules inherited from the parent are not deactivated by the Rules sync.
+	// Removing this field keeps the current parent of the quality profile.
+	// +optional
+	// +kubebuilder:example="Sonar way"
+	Parent string `json:"parent,omitempty"`
+
 	// Rules is a list of rules for quality profile.
 	// Key is a rule key, value is a rule.
+	// A rule activated in the quality profile and absent from the list is deactivated.
+	// An inherited rule that is overridden in the quality profile and absent from the list
+	// is reset to the severity and params of the parent profile.
 	// +optional
 	// +nullable
 	// +kubebuilder:example={S5547: {severity: "MAJOR", params: "key1=v1;key2=v2"}}
@@ -50,6 +60,7 @@ type Rule struct {
 	Severity string `json:"severity,omitempty"`
 
 	// Params is as semicolon list of key=value.
+	// Removing a key from the list keeps its current value in the quality profile.
 	// +optional
 	// +kubebuilder:example="key1=v1;key2=v2"
 	Params string `json:"params,omitempty"`

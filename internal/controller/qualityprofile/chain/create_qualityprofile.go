@@ -25,7 +25,7 @@ func (h CreateQualityProfile) ServeRequest(ctx context.Context, profile *sonarAp
 	log := ctrl.LoggerFrom(ctx).WithValues("name", profile.Spec.Name)
 	log.Info("Start creating quality profile")
 
-	sonarProfile, err := h.sonarApiClient.GetQualityProfile(ctx, profile.Spec.Name)
+	sonarProfile, err := h.sonarApiClient.GetQualityProfile(ctx, profile.Spec.Name, profile.Spec.Language)
 	if err != nil {
 		if !sonar.IsErrNotFound(err) {
 			return fmt.Errorf("failed to get quality profile: %w", err)
