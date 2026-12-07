@@ -13,6 +13,7 @@ func MakeChain(sonarApiClient sonarApiClient) SonarQualityProfileHandler {
 	ch := &chain{}
 
 	ch.Use(NewCreateQualityProfile(sonarApiClient))
+	ch.Use(NewSyncQualityProfileParent(sonarApiClient))
 	ch.Use(NewSyncQualityProfileRules(sonarApiClient))
 
 	return ch

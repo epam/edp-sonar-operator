@@ -80,15 +80,17 @@ type QualityGateClient interface {
 
 type QualityProfileClient interface {
 	CreateQualityProfile(ctx context.Context, name, language string) (*QualityProfile, error)
-	GetQualityProfile(ctx context.Context, name string) (*QualityProfile, error)
+	GetQualityProfile(ctx context.Context, name, language string) (*QualityProfile, error)
+	ChangeQualityProfileParent(ctx context.Context, name, language, parentName string) error
 	DeleteQualityProfile(ctx context.Context, name, language string) error
 	SetAsDefaultQualityProfile(ctx context.Context, name, language string) error
 	ActivateQualityProfileRule(ctx context.Context, profileKey string, rule Rule) error
+	ResetQualityProfileRule(ctx context.Context, profileKey, ruleKey string) error
 	DeactivateQualityProfileRule(ctx context.Context, profileKey, ruleKey string) error
 }
 
 type RuleClient interface {
-	GetQualityProfileActiveRules(ctx context.Context, profileKey string) ([]Rule, error)
+	GetQualityProfileActiveRules(ctx context.Context, profileKey string) ([]ActiveRule, error)
 }
 
 type ProjectInterface interface {

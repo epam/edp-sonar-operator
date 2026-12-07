@@ -39,23 +39,23 @@ func (_m *MockRuleClient) EXPECT() *MockRuleClient_Expecter {
 }
 
 // GetQualityProfileActiveRules provides a mock function for the type MockRuleClient
-func (_mock *MockRuleClient) GetQualityProfileActiveRules(ctx context.Context, profileKey string) ([]sonar.Rule, error) {
+func (_mock *MockRuleClient) GetQualityProfileActiveRules(ctx context.Context, profileKey string) ([]sonar.ActiveRule, error) {
 	ret := _mock.Called(ctx, profileKey)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetQualityProfileActiveRules")
 	}
 
-	var r0 []sonar.Rule
+	var r0 []sonar.ActiveRule
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) ([]sonar.Rule, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) ([]sonar.ActiveRule, error)); ok {
 		return returnFunc(ctx, profileKey)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) []sonar.Rule); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) []sonar.ActiveRule); ok {
 		r0 = returnFunc(ctx, profileKey)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]sonar.Rule)
+			r0 = ret.Get(0).([]sonar.ActiveRule)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
@@ -96,12 +96,12 @@ func (_c *MockRuleClient_GetQualityProfileActiveRules_Call) Run(run func(ctx con
 	return _c
 }
 
-func (_c *MockRuleClient_GetQualityProfileActiveRules_Call) Return(rules []sonar.Rule, err error) *MockRuleClient_GetQualityProfileActiveRules_Call {
-	_c.Call.Return(rules, err)
+func (_c *MockRuleClient_GetQualityProfileActiveRules_Call) Return(activeRules []sonar.ActiveRule, err error) *MockRuleClient_GetQualityProfileActiveRules_Call {
+	_c.Call.Return(activeRules, err)
 	return _c
 }
 
-func (_c *MockRuleClient_GetQualityProfileActiveRules_Call) RunAndReturn(run func(ctx context.Context, profileKey string) ([]sonar.Rule, error)) *MockRuleClient_GetQualityProfileActiveRules_Call {
+func (_c *MockRuleClient_GetQualityProfileActiveRules_Call) RunAndReturn(run func(ctx context.Context, profileKey string) ([]sonar.ActiveRule, error)) *MockRuleClient_GetQualityProfileActiveRules_Call {
 	_c.Call.Return(run)
 	return _c
 }

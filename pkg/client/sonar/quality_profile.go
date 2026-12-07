@@ -11,6 +11,10 @@ type QualityProfile struct {
 	Name      string `json:"name"`
 	Language  string `json:"language"`
 	IsDefault bool   `json:"isDefault"`
+	// ParentKey is the key of the parent profile. Empty if the profile has no parent.
+	ParentKey string `json:"parentKey"`
+	// ParentName is the name of the parent profile. Empty if the profile has no parent.
+	ParentName string `json:"parentName"`
 }
 
 // CreateQualityProfile creates a new quality profile.
@@ -34,13 +38,17 @@ func (sc *Client) CreateQualityProfile(ctx context.Context, name, language strin
 	return &profile.Profile, nil
 }
 
-// GetQualityProfile returns the quality profile with the given name.
-func (sc *Client) GetQualityProfile(ctx context.Context, name string) (*QualityProfile, error) {
+// GetQualityProfile returns the quality profile with the given name and language.
+//
+// The search is by language only and the name is matched here: SonarQube 26.5 returns parentKey
+// but no parentName when /qualityprofiles/search is filtered by the qualityProfile parameter.
+func (sc *Client) GetQualityProfile(ctx context.Context, name, language string) (*QualityProfile, error) {
 	profiles := struct {
 		Profiles []QualityProfile `json:"profiles"`
 	}{}
+
 	resp, err := sc.startRequest(ctx).
-		SetQueryParam("qualityProfile", name).
+		SetQueryParam(languageField, language).
 		SetResult(&profiles).
 		Get("/qualityprofiles/search")
 
@@ -49,7 +57,7 @@ func (sc *Client) GetQualityProfile(ctx context.Context, name string) (*QualityP
 	}
 
 	for _, profile := range profiles.Profiles {
-		if profile.Name == name {
+		if profile.Name == name && profile.Language == language {
 			return &profile, nil
 		}
 	}
@@ -77,8 +85,8 @@ func (sc *Client) DeleteQualityProfile(ctx context.Context, name, language strin
 func (sc *Client) SetAsDefaultQualityProfile(ctx context.Context, name, language string) error {
 	resp, err := sc.startRequest(ctx).
 		SetFormData(map[string]string{
-			"qualityProfile": name,
-			languageField:    language,
+			qualityProfileField: name,
+			languageField:       language,
 		}).
 		Post("/qualityprofiles/set_default")
 
@@ -89,19 +97,62 @@ func (sc *Client) SetAsDefaultQualityProfile(ctx context.Context, name, language
 	return nil
 }
 
-// ActivateQualityProfileRule activates the rule in the quality profile.
-func (sc *Client) ActivateQualityProfileRule(ctx context.Context, profileKey string, rule Rule) error {
+// ChangeQualityProfileParent sets the parent of the quality profile. The call is idempotent.
+func (sc *Client) ChangeQualityProfileParent(ctx context.Context, name, language, parentName string) error {
 	resp, err := sc.startRequest(ctx).
 		SetFormData(map[string]string{
-			keyField:   profileKey,
-			"rule":     rule.Rule,
-			"severity": rule.Severity,
-			"params":   rule.Params,
+			qualityProfileField:    name,
+			languageField:          language,
+			"parentQualityProfile": parentName,
+		}).
+		Post("/qualityprofiles/change_parent")
+
+	if err = sc.checkError(resp, err); err != nil {
+		return fmt.Errorf("failed to change quality profile parent: %w", err)
+	}
+
+	return nil
+}
+
+// ActivateQualityProfileRule activates the rule in the quality profile.
+func (sc *Client) ActivateQualityProfileRule(ctx context.Context, profileKey string, rule Rule) error {
+	form := map[string]string{
+		keyField:  profileKey,
+		ruleField: rule.Rule,
+	}
+
+	// Empty severity and params are omitted so SonarQube applies the rule defaults.
+	if rule.Severity != "" {
+		form["severity"] = rule.Severity
+	}
+
+	if rule.Params != "" {
+		form["params"] = rule.Params
+	}
+
+	resp, err := sc.startRequest(ctx).
+		SetFormData(form).
+		Post("/qualityprofiles/activate_rule")
+
+	if err = sc.checkError(resp, err); err != nil {
+		return fmt.Errorf("failed to activate rule %s: %w", rule.Rule, err)
+	}
+
+	return nil
+}
+
+// ResetQualityProfileRule resets the rule overridden in the quality profile to the values of the parent profile.
+func (sc *Client) ResetQualityProfileRule(ctx context.Context, profileKey, ruleKey string) error {
+	resp, err := sc.startRequest(ctx).
+		SetFormData(map[string]string{
+			keyField:  profileKey,
+			ruleField: ruleKey,
+			"reset":   "true",
 		}).
 		Post("/qualityprofiles/activate_rule")
 
 	if err = sc.checkError(resp, err); err != nil {
-		return fmt.Errorf("failed to activate rule %s: %w", rule.Key, err)
+		return fmt.Errorf("failed to reset rule %s: %w", ruleKey, err)
 	}
 
 	return nil
@@ -111,8 +162,8 @@ func (sc *Client) ActivateQualityProfileRule(ctx context.Context, profileKey str
 func (sc *Client) DeactivateQualityProfileRule(ctx context.Context, profileKey, ruleKey string) error {
 	resp, err := sc.startRequest(ctx).
 		SetFormData(map[string]string{
-			keyField: profileKey,
-			"rule":   ruleKey,
+			keyField:  profileKey,
+			ruleField: ruleKey,
 		}).
 		Post("/qualityprofiles/deactivate_rule")
 
