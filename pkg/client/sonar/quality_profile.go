@@ -61,8 +61,8 @@ func (sc *Client) GetQualityProfile(ctx context.Context, name string) (*QualityP
 func (sc *Client) DeleteQualityProfile(ctx context.Context, name, language string) error {
 	resp, err := sc.startRequest(ctx).
 		SetFormData(map[string]string{
-			nameField:     name,
-			languageField: language,
+			qualityProfileField: name,
+			languageField:       language,
 		}).
 		Post("/qualityprofiles/delete")
 

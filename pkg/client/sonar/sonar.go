@@ -19,21 +19,22 @@ import (
 )
 
 const (
-	cantUnmarshalMsg = "failed to unmarshal %s: %w"
-	nameField        = "name"
-	loginField       = "login"
-	descriptionField = "description"
-	groupNameField   = "groupName"
-	permissionField  = "permission"
-	projectField     = "project"
-	errorField       = "error"
-	metricField      = "metric"
-	languageField    = "language"
-	keyField         = "key"
-	jsonContentType  = "application/json"
-	contentTypeField = "Content-Type"
-	retryCount       = 60
-	timeOut          = 10
+	cantUnmarshalMsg    = "failed to unmarshal %s: %w"
+	nameField           = "name"
+	loginField          = "login"
+	descriptionField    = "description"
+	groupNameField      = "groupName"
+	permissionField     = "permission"
+	projectField        = "project"
+	errorField          = "error"
+	metricField         = "metric"
+	languageField       = "language"
+	keyField            = "key"
+	qualityProfileField = "qualityProfile"
+	jsonContentType     = "application/json"
+	contentTypeField    = "Content-Type"
+	retryCount          = 60
+	timeOut             = 10
 )
 
 // SystemHealthResponse provides status of SonarQube.
