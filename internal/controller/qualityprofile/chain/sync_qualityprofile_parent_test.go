@@ -3,6 +3,7 @@ package chain
 import (
 	"context"
 	"errors"
+	"net/http"
 	"testing"
 
 	"github.com/go-logr/logr"
@@ -51,6 +52,8 @@ func TestSyncQualityProfileParent_ServeRequest(t *testing.T) {
 			setup: func(m *mocks.MockClientInterface) {
 				m.On("GetQualityProfile", mock.Anything, "new-way", "java").
 					Return(&sonar.QualityProfile{Key: "k"}, nil)
+				m.On("GetQualityProfile", mock.Anything, "Sonar way", "java").
+					Return(&sonar.QualityProfile{Key: "p"}, nil)
 				m.On("ChangeQualityProfileParent", mock.Anything, "new-way", "java", "Sonar way").
 					Return(nil).Once()
 			},
@@ -62,6 +65,8 @@ func TestSyncQualityProfileParent_ServeRequest(t *testing.T) {
 			setup: func(m *mocks.MockClientInterface) {
 				m.On("GetQualityProfile", mock.Anything, "new-way", "java").
 					Return(&sonar.QualityProfile{Key: "k", ParentKey: "other-key", ParentName: "Other"}, nil)
+				m.On("GetQualityProfile", mock.Anything, "Sonar way", "java").
+					Return(&sonar.QualityProfile{Key: "p"}, nil)
 				m.On("ChangeQualityProfileParent", mock.Anything, "new-way", "java", "Sonar way").
 					Return(nil).Once()
 			},
@@ -73,11 +78,39 @@ func TestSyncQualityProfileParent_ServeRequest(t *testing.T) {
 			setup: func(m *mocks.MockClientInterface) {
 				m.On("GetQualityProfile", mock.Anything, "new-way", "java").
 					Return(&sonar.QualityProfile{Key: "k"}, nil)
+				m.On("GetQualityProfile", mock.Anything, "Sonar way", "java").
+					Return(&sonar.QualityProfile{Key: "p"}, nil)
 				m.On("ChangeQualityProfileParent", mock.Anything, "new-way", "java", "Sonar way").
 					Return(errors.New("change parent error"))
 			},
 			wantErr: func(t require.TestingT, err error, _ ...interface{}) {
 				require.ErrorContains(t, err, "change parent error")
+			},
+		},
+		{
+			name:    "parent profile does not exist",
+			profile: newProfile("Sonar way"),
+			setup: func(m *mocks.MockClientInterface) {
+				m.On("GetQualityProfile", mock.Anything, "new-way", "java").
+					Return(&sonar.QualityProfile{Key: "k"}, nil)
+				m.On("GetQualityProfile", mock.Anything, "Sonar way", "java").
+					Return(nil, sonar.NewHTTPError(http.StatusNotFound, "not found"))
+			},
+			wantErr: func(t require.TestingT, err error, _ ...interface{}) {
+				require.ErrorContains(t, err, `parent quality profile "Sonar way" not found`)
+			},
+		},
+		{
+			name:    "get parent profile fails",
+			profile: newProfile("Sonar way"),
+			setup: func(m *mocks.MockClientInterface) {
+				m.On("GetQualityProfile", mock.Anything, "new-way", "java").
+					Return(&sonar.QualityProfile{Key: "k"}, nil)
+				m.On("GetQualityProfile", mock.Anything, "Sonar way", "java").
+					Return(nil, errors.New("get parent error"))
+			},
+			wantErr: func(t require.TestingT, err error, _ ...interface{}) {
+				require.ErrorContains(t, err, "get parent error")
 			},
 		},
 		{
