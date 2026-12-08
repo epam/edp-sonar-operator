@@ -38,6 +38,15 @@ func (h SyncQualityProfileParent) ServeRequest(ctx context.Context, profile *son
 		return nil
 	}
 
+	// SonarQube deletes child profiles with their parent, so the parent can be gone. Fail with a clear status.
+	if _, err = h.sonarApiClient.GetQualityProfile(ctx, profile.Spec.Parent, profile.Spec.Language); err != nil {
+		if sonar.IsErrNotFound(err) {
+			return fmt.Errorf("parent quality profile %q not found", profile.Spec.Parent)
+		}
+
+		return fmt.Errorf("failed to get parent quality profile: %w", err)
+	}
+
 	log.Info("Changing quality profile parent")
 
 	if err = h.sonarApiClient.ChangeQualityProfileParent(

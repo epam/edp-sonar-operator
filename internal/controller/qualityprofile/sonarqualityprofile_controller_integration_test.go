@@ -1,6 +1,8 @@
 package qualityprofile
 
 import (
+	"time"
+
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
@@ -215,5 +217,98 @@ var _ = Describe("SonarQualityProfile controller", func() {
 
 			return sonarclient.IsErrNotFound(err)
 		}, timeout, interval).Should(BeTrue())
+	})
+	It("Should report the missing parent in the child status after the parent profile is deleted", func() {
+		const (
+			parentCR    = "cascade-parent"
+			childCR     = "cascade-child"
+			parentName  = "cascade-parent"
+			childName   = "cascade-child"
+			recoverTime = time.Second * 60 // the failed child is requeued every 30s
+		)
+
+		sc := sonarclient.NewClient(sonarUrl, sonarUser, sonarPassword)
+		parentKey := types.NamespacedName{Name: parentCR, Namespace: namespace}
+		childKey := types.NamespacedName{Name: childCR, Namespace: namespace}
+
+		newParent := func() *sonarApi.SonarQualityProfile {
+			return &sonarApi.SonarQualityProfile{
+				ObjectMeta: metav1.ObjectMeta{Name: parentCR, Namespace: namespace},
+				Spec: sonarApi.SonarQualityProfileSpec{
+					Name:     parentName,
+					Language: "java",
+					Parent:   "Sonar way",
+					SonarRef: common.SonarRef{Name: sonarName},
+				},
+			}
+		}
+
+		childStatus := func() (sonarApi.SonarQualityProfileStatus, error) {
+			cr := &sonarApi.SonarQualityProfile{}
+			err := k8sClient.Get(ctx, childKey, cr)
+
+			return cr.Status, err
+		}
+
+		By("Creating a parent and a child profile")
+		Expect(k8sClient.Create(ctx, newParent())).Should(Succeed())
+		Expect(k8sClient.Create(ctx, &sonarApi.SonarQualityProfile{
+			ObjectMeta: metav1.ObjectMeta{Name: childCR, Namespace: namespace},
+			Spec: sonarApi.SonarQualityProfileSpec{
+				Name:     childName,
+				Language: "java",
+				Parent:   parentName,
+				SonarRef: common.SonarRef{Name: sonarName},
+			},
+		})).Should(Succeed())
+
+		Eventually(func(g Gomega) {
+			status, err := childStatus()
+			g.Expect(err).ShouldNot(HaveOccurred())
+			g.Expect(status.Value).Should(Equal(common.StatusCreated))
+
+			profile, err := sc.GetQualityProfile(ctx, childName, "java")
+			g.Expect(err).ShouldNot(HaveOccurred())
+			g.Expect(profile.ParentName).Should(Equal(parentName))
+		}, timeout, interval).Should(Succeed())
+
+		By("Deleting the parent profile, SonarQube deletes the child profile with it")
+		parent := &sonarApi.SonarQualityProfile{}
+		Expect(k8sClient.Get(ctx, parentKey, parent)).Should(Succeed())
+		Expect(k8sClient.Delete(ctx, parent)).Should(Succeed())
+		Eventually(func() bool {
+			return k8sErrors.IsNotFound(k8sClient.Get(ctx, parentKey, &sonarApi.SonarQualityProfile{}))
+		}, timeout, interval).Should(BeTrue())
+
+		By("The child is reconciled and is not left healthy")
+		Eventually(func(g Gomega) {
+			status, err := childStatus()
+			g.Expect(err).ShouldNot(HaveOccurred())
+			g.Expect(status.Value).Should(Equal("error"))
+			g.Expect(status.Error).Should(ContainSubstring("not found"))
+		}, timeout, interval).Should(Succeed())
+
+		By("Recreating the parent heals the child")
+		Expect(k8sClient.Create(ctx, newParent())).Should(Succeed())
+		Eventually(func(g Gomega) {
+			status, err := childStatus()
+			g.Expect(err).ShouldNot(HaveOccurred())
+			g.Expect(status.Value).Should(Equal(common.StatusCreated))
+			g.Expect(status.Error).Should(BeEmpty())
+
+			profile, err := sc.GetQualityProfile(ctx, childName, "java")
+			g.Expect(err).ShouldNot(HaveOccurred())
+			g.Expect(profile.ParentName).Should(Equal(parentName))
+		}, recoverTime, interval).Should(Succeed())
+
+		By("Cleaning up, the child first")
+		for _, key := range []types.NamespacedName{childKey, parentKey} {
+			cr := &sonarApi.SonarQualityProfile{}
+			Expect(k8sClient.Get(ctx, key, cr)).Should(Succeed())
+			Expect(k8sClient.Delete(ctx, cr)).Should(Succeed())
+			Eventually(func() bool {
+				return k8sErrors.IsNotFound(k8sClient.Get(ctx, key, &sonarApi.SonarQualityProfile{}))
+			}, timeout, interval).Should(BeTrue())
+		}
 	})
 })
