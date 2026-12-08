@@ -2,6 +2,27 @@
 ## [Unreleased]
 
 
+<a name="v3.5.0"></a>
+## [v3.5.0] - 2026-12-08
+### Features
+
+- Add parent profile support, inheritance-aware rule sync, and active rules paging
+
+### Bug Fixes
+
+- Re-reconcile descendant profiles when parent profile is deleted
+- Send qualityProfile when deleting a quality profile
+- Retry signature and Rekor lookups in the release workflow
+- Bump golang.org/x/net to v0.62.0
+
+### Routine
+
+- Cache CI tools by version
+- Bump Go to 1.27.3
+- Bump to Go 1.26.9
+- Update current development version
+
+
 <a name="v3.4.0"></a>
 ## [v3.4.0] - 2026-08-11
 ### Features
@@ -99,7 +120,8 @@
 <a name="v2.14.1"></a>
 ## [v2.14.1] - 2023-08-17
 
-[Unreleased]: https://github.com/epam/edp-sonar-operator/compare/v3.4.0...HEAD
+[Unreleased]: https://github.com/epam/edp-sonar-operator/compare/v3.5.0...HEAD
+[v3.5.0]: https://github.com/epam/edp-sonar-operator/compare/v3.4.0...v3.5.0
 [v3.4.0]: https://github.com/epam/edp-sonar-operator/compare/v3.3.0...v3.4.0
 [v3.3.0]: https://github.com/epam/edp-sonar-operator/compare/v3.2.0...v3.3.0
 [v3.2.0]: https://github.com/epam/edp-sonar-operator/compare/v3.1.1...v3.2.0
