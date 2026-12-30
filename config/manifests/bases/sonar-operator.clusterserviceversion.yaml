@@ -26,6 +26,11 @@ spec:
       kind: SonarPermissionTemplate
       name: sonarpermissiontemplates.edp.epam.com
       version: v1alpha1
+    - description: SonarProject is the Schema for the sonarprojects API.
+      displayName: Sonar Project
+      kind: SonarProject
+      name: sonarprojects.edp.epam.com
+      version: v1alpha1
     - description: SonarQualityGate is the Schema for the sonarqualitygates API
       displayName: Sonar Quality Gate
       kind: SonarQualityGate
@@ -93,7 +98,7 @@ spec:
   - email: SupportEPMD-EDP@epam.com
     name: epmd-edp
   maturity: stable
-  minKubeVersion: 1.20.0
+  minKubeVersion: 1.34.0
   provider:
     name: KubeRocketCI
     url: https://docs.kuberocketci.io/
