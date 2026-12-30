@@ -83,5 +83,5 @@ type SonarPermissionTemplateList struct {
 }
 
 func init() {
-	SchemeBuilder.Register(&SonarPermissionTemplate{}, &SonarPermissionTemplateList{})
+	SchemeBuilder.Register(addKnownTypes(&SonarPermissionTemplate{}, &SonarPermissionTemplateList{}))
 }

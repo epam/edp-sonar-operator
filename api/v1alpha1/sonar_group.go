@@ -71,5 +71,5 @@ type SonarGroupList struct {
 }
 
 func init() {
-	SchemeBuilder.Register(&SonarGroup{}, &SonarGroupList{})
+	SchemeBuilder.Register(addKnownTypes(&SonarGroup{}, &SonarGroupList{}))
 }
