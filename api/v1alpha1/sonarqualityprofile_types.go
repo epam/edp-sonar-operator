@@ -101,5 +101,5 @@ type SonarQualityProfileList struct {
 }
 
 func init() {
-	SchemeBuilder.Register(&SonarQualityProfile{}, &SonarQualityProfileList{})
+	SchemeBuilder.Register(addKnownTypes(&SonarQualityProfile{}, &SonarQualityProfileList{}))
 }

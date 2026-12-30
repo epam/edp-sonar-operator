@@ -87,5 +87,5 @@ type SonarQualityGateList struct {
 }
 
 func init() {
-	SchemeBuilder.Register(&SonarQualityGate{}, &SonarQualityGateList{})
+	SchemeBuilder.Register(addKnownTypes(&SonarQualityGate{}, &SonarQualityGateList{}))
 }

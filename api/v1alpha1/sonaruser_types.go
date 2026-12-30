@@ -89,5 +89,5 @@ type SonarUserList struct {
 }
 
 func init() {
-	SchemeBuilder.Register(&SonarUser{}, &SonarUserList{})
+	SchemeBuilder.Register(addKnownTypes(&SonarUser{}, &SonarUserList{}))
 }
